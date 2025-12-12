@@ -1,0 +1,269 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Matrícula - Centro Educacional Mundo Arco-Íris</title>
+  <style>
+    /* Neon background */
+    :root{--glass: rgba(255,255,255,0.06)}
+    body{font-family: Inter, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial; margin:0; min-height:100vh; display:flex; align-items:flex-start; justify-content:center; background: radial-gradient(circle at 20% 20%, #ff6b6b 0%, transparent 12%), radial-gradient(circle at 80% 80%, #7bffcb 0%, transparent 12%), linear-gradient(135deg,#1b0032 0%, #0a1026 50%, #041230 100%); color:#fff; padding:40px; box-sizing:border-box}
+    .container{width:100%;max-width:1100px; background: linear-gradient(180deg, rgba(255,255,255,0.03), rgba(255,255,255,0.02)); border-radius:14px; box-shadow:0 6px 30px rgba(0,0,0,0.6); overflow:hidden;}
+    header{display:flex;align-items:center;gap:20px;padding:24px;border-bottom:1px solid rgba(255,255,255,0.03)}
+    header img{height:72px;width:72px;object-fit:contain;border-radius:10px;background:linear-gradient(90deg,#ff9a9e,#fad0c4)}
+    header h1{font-size:20px;margin:0}
+    main{display:grid;grid-template-columns:1fr 420px;gap:28px;padding:28px}
+    /* Form style */
+    .card{background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01)); border-radius:12px;padding:18px;}
+    label{display:block;font-size:13px;margin:8px 0 6px;color:#dcd9ff}
+    input[type=text], input[type=date], textarea, input[type=tel]{width:100%;padding:10px;border-radius:8px;border:1px solid rgba(255,255,255,0.06);background:transparent;color:#fff;box-sizing:border-box}
+    textarea{min-height:80px;resize:vertical}
+    .row{display:flex;gap:12px}
+    .row .col{flex:1}
+    .actions{display:flex;gap:12px;margin-top:14px}
+    button{padding:10px 14px;border-radius:10px;border:none;cursor:pointer;font-weight:600}
+    .btn-primary{background:linear-gradient(90deg,#7b61ff,#ff62b8);color:#fff}
+    .btn-muted{background:transparent;border:1px solid rgba(255,255,255,0.06);color:#fff}
+    /* Side panel */
+    .side{padding:14px}
+    h2{margin:0 0 10px 0}
+    .list{max-height:430px;overflow:auto;padding-right:6px}
+    .enrollment{padding:10px;border-radius:8px;margin-bottom:10px;background:linear-gradient(180deg, rgba(255,255,255,0.01), rgba(255,255,255,0.00));border:1px solid rgba(255,255,255,0.03)}
+    .enrollment small{display:block;color:#bdb8ff}
+    .controls{display:flex;gap:8px;margin-top:8px}
+    .neon-title{display:inline-block;padding:6px 12px;border-radius:999px;background:linear-gradient(90deg,#00f5ff33,#ff00ff33);color:#fff;font-weight:700;box-shadow:0 6px 30px rgba(123,97,255,0.12)}
+    footer{padding:14px;border-top:1px solid rgba(255,255,255,0.03);font-size:13px;color:#ddd}
+    @media (max-width:980px){main{grid-template-columns:1fr;}
+      .side{order:2}
+    }
+    /* printable enrollment card style for PDF */
+    .print-card{width:800px;padding:36px;border-radius:12px;background:linear-gradient(135deg,#0b0b1a, #110224);color:#fff}
+    .field{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px dashed rgba(255,255,255,0.04)}
+    .field .k{opacity:0.8}
+  </style>
+  <!-- Libraries used: jspdf and html2canvas -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <img src="logo.jpeg" alt="Logo - coloque 'logo.jpeg' na mesma pasta ou ajuste o src" />
+      <div>
+        <h1>Centro Educacional Mundo Arco-Íris <span class="neon-title">Matrícula Online</span></h1>
+        <div style="font-size:12px;color:#cfcfff">Sistema de matrícula para crianças até 6 anos — formulário, visualização e geração de PDF pronta para impressão com fundo neon.</div>
+      </div>
+    </header>
+    <main>
+      <section class="card">
+        <h2>Formulário de Matrícula</h2>
+        <form id="enrollForm">
+          <label>Nome completo da criança</label>
+          <input type="text" id="childName" required />
+
+          <div class="row">
+            <div class="col">
+              <label>Data de nascimento</label>
+              <input type="date" id="birthDate" required />
+            </div>
+            <div class="col">
+              <label>Idade</label>
+              <input type="text" id="age" readonly placeholder="Calculada automaticamente" />
+            </div>
+          </div>
+
+          <label>Informações médicas importantes (alergias, medicação, restrições)</label>
+          <textarea id="medicalInfo"></textarea>
+
+          <label>Nome do responsável</label>
+          <input type="text" id="responsibleName" required />
+
+          <label>Telefone do responsável</label>
+          <input type="tel" id="responsiblePhone" placeholder="(xx) xxxxx-xxxx" required />
+
+          <label>Endereço completo</label>
+          <input type="text" id="address" required />
+
+          <div class="actions">
+            <button type="button" class="btn-primary" id="saveBtn">Salvar Matrícula</button>
+            <button type="button" class="btn-muted" id="clearBtn">Limpar</button>
+          </div>
+        </form>
+        <p style="margin-top:12px;font-size:13px;color:#d6d3ff">Observação: as matrículas são salvas localmente no navegador (localStorage). Você pode exportar cada matrícula como PDF para arquivar/imprimir.</p>
+      </section>
+
+      <aside class="card side">
+        <h2>Matrículas Salvas</h2>
+        <div class="list" id="list"></div>
+        <div style="margin-top:12px;display:flex;gap:8px">
+          <button class="btn-muted" id="exportAll">Exportar todas (ZIP)</button>
+          <button class="btn-muted" id="clearAll">Limpar todas</button>
+        </div>
+      </aside>
+    </main>
+    <footer>Design profissional, fundo neon, e PDF compatível com impressão A4. Personalize o logotipo trocando o arquivo <code>logo.jpeg</code>.</footer>
+  </div>
+
+<script>
+  // Utility: calculate age from birthdate
+  function calculateAge(birthDateStr){
+    if(!birthDateStr) return '';
+    const b = new Date(birthDateStr);
+    if(isNaN(b)) return '';
+    const today = new Date();
+    let age = today.getFullYear() - b.getFullYear();
+    const m = today.getMonth() - b.getMonth();
+    if(m < 0 || (m === 0 && today.getDate() < b.getDate())) age--;
+    return age + ' anos';
+  }
+
+  // Storage helpers
+  function getEnrollments(){
+    try{ return JSON.parse(localStorage.getItem('enrollments') || '[]') }catch(e){return []}
+  }
+  function saveEnrollments(list){ localStorage.setItem('enrollments', JSON.stringify(list)) }
+
+  // Update list UI
+  function renderList(){
+    const listNode = document.getElementById('list');
+    const items = getEnrollments();
+    listNode.innerHTML = items.length ? '' : '<div style="opacity:0.7">Nenhuma matrícula cadastrada.</div>';
+    items.forEach((it, idx)=>{
+      const div = document.createElement('div');
+      div.className = 'enrollment';
+      div.innerHTML = `
+        <strong>${escapeHtml(it.childName)}</strong>
+        <small>${escapeHtml(it.birthDate)} — ${escapeHtml(it.age)}</small>
+        <div style="margin-top:6px">Responsável: ${escapeHtml(it.responsibleName)}</div>
+        <div class="controls">
+          <button class="btn-primary" onclick="viewEnrollment(${idx})">Ver</button>
+          <button class="btn-muted" onclick="generatePDF(${idx})">Gerar PDF</button>
+          <button class="btn-muted" onclick="deleteEnrollment(${idx})">Excluir</button>
+        </div>
+      `;
+      listNode.appendChild(div);
+    })
+  }
+
+  function escapeHtml(s){ if(!s) return ''; return String(s).replace(/[&<>\"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','\\':'\\\\','"':'&quot;'}[c])) }
+
+  // Form actions
+  document.getElementById('birthDate').addEventListener('change', e => {
+    document.getElementById('age').value = calculateAge(e.target.value);
+  })
+
+  document.getElementById('saveBtn').addEventListener('click', ()=>{
+    const data = {
+      childName: document.getElementById('childName').value.trim(),
+      birthDate: document.getElementById('birthDate').value,
+      age: document.getElementById('age').value || calculateAge(document.getElementById('birthDate').value),
+      medicalInfo: document.getElementById('medicalInfo').value.trim(),
+      responsibleName: document.getElementById('responsibleName').value.trim(),
+      responsiblePhone: document.getElementById('responsiblePhone').value.trim(),
+      address: document.getElementById('address').value.trim(),
+      createdAt: new Date().toISOString()
+    };
+    // Basic validation
+    if(!data.childName || !data.birthDate || !data.responsibleName || !data.responsiblePhone || !data.address){
+      alert('Preencha os campos obrigatórios.'); return;
+    }
+    const arr = getEnrollments();
+    arr.push(data);
+    saveEnrollments(arr);
+    renderList();
+    document.getElementById('enrollForm').reset();
+    document.getElementById('age').value='';
+    alert('Matrícula salva com sucesso!');
+  })
+
+  document.getElementById('clearBtn').addEventListener('click', ()=>{
+    if(confirm('Deseja limpar o formulário?')) document.getElementById('enrollForm').reset();
+  })
+
+  window.deleteEnrollment = function(idx){
+    if(!confirm('Excluir esta matrícula?')) return;
+    const arr = getEnrollments(); arr.splice(idx,1); saveEnrollments(arr); renderList();
+  }
+
+  window.viewEnrollment = function(idx){
+    const it = getEnrollments()[idx];
+    if(!it) return; // safety
+    // open a printable preview in a new window
+    const w = window.open('', '_blank');
+    const html = buildPrintableHtml(it);
+    w.document.write(html);
+    w.document.close();
+  }
+
+  // Build printable HTML (A4 friendly)
+  function buildPrintableHtml(it){
+    return `<!doctype html><html><head><meta charset="utf-8"><title>Matrícula - ${escapeHtml(it.childName)}</title>
+      <style>body{font-family:Arial, Helvetica, sans-serif;margin:0;padding:20px;background:linear-gradient(135deg,#0b0b1a,#110224);color:#fff} .print-card{max-width:800px;margin:0 auto;padding:28px;background:linear-gradient(135deg,#0f0c2b,#1b0836);border-radius:12px} h1{margin:0 0 14px 0;color:#ffd6ff} .field{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px dashed rgba(255,255,255,0.06)} .small{opacity:0.8;font-size:13px}</style></head><body>
+      <div class="print-card">
+        <h1>Ficha de Matrícula — Centro Educacional Mundo Arco-Íris</h1>
+        <div class="small">Gerada em: ${new Date().toLocaleString()}</div>
+        <hr style="border:none;margin:12px 0 18px;border-top:1px solid rgba(255,255,255,0.06)"/>
+        <div class="field"><div class="k">Nome da criança</div><div class="v">${escapeHtml(it.childName)}</div></div>
+        <div class="field"><div class="k">Data de nascimento</div><div class="v">${escapeHtml(it.birthDate)}</div></div>
+        <div class="field"><div class="k">Idade</div><div class="v">${escapeHtml(it.age)}</div></div>
+        <div class="field"><div class="k">Informações médicas</div><div class="v">${escapeHtml(it.medicalInfo || '-')}</div></div>
+        <div class="field"><div class="k">Nome do responsável</div><div class="v">${escapeHtml(it.responsibleName)}</div></div>
+        <div class="field"><div class="k">Telefone do responsável</div><div class="v">${escapeHtml(it.responsiblePhone)}</div></div>
+        <div class="field"><div class="k">Endereço</div><div class="v">${escapeHtml(it.address)}</div></div>
+        <div style="margin-top:26px;display:flex;justify-content:space-between;align-items:center"><div style="opacity:0.8">Assinatura do responsável: ____________________________</div><div style="font-weight:700">Protocolo: ${escapeHtml(it.createdAt)}</div></div>
+      </div>
+    </body></html>`;
+  }
+
+  // Generate PDF using html2canvas + jsPDF
+  window.generatePDF = async function(idx){
+    const it = getEnrollments()[idx]; if(!it) return;
+    const html = buildPrintableHtml(it);
+    // create an off-screen container
+    const win = window.open('', '_blank');
+    win.document.write(html);
+    win.document.close();
+    // wait a bit for fonts to load
+    setTimeout(async ()=>{
+      try{
+        const element = win.document.querySelector('.print-card');
+        const canvas = await html2canvas(element, {scale:2, useCORS:true});
+        const imgData = canvas.toDataURL('image/png');
+        const { jsPDF } = window.jspdf;
+        const pdf = new jsPDF({unit:'pt', format:'a4'});
+        // A4 size in points: 595 x 842 (approx)
+        const pdfWidth = pdf.internal.pageSize.getWidth();
+        const pdfHeight = pdf.internal.pageSize.getHeight();
+        // scale image to fit width
+        const imgProps = {width: canvas.width, height: canvas.height};
+        const ratio = Math.min(pdfWidth / imgProps.width, pdfHeight / imgProps.height);
+        const w = imgProps.width * ratio;
+        const h = imgProps.height * ratio;
+        pdf.addImage(imgData, 'PNG', (pdfWidth - w)/2, 30, w, h);
+        pdf.save(`matricula_${it.childName.replace(/\s+/g,'_')}.pdf`);
+        win.close();
+      }catch(e){
+        alert('Erro ao gerar PDF: '+e.message);
+        win.close();
+      }
+    },600);
+  }
+
+  // Export all (simple: open each printable in new tab) - advanced option would bundle PDFs in zip
+  document.getElementById('exportAll').addEventListener('click', ()=>{
+    const arr = getEnrollments();
+    if(!arr.length){ alert('Nenhuma matrícula para exportar.'); return }
+    if(!confirm('Exportar todas as matrículas: isso abrirá uma aba para cada matrícula.')) return;
+    arr.forEach((it, idx)=>{ const html = buildPrintableHtml(it); const w = window.open(''); w.document.write(html); w.document.close(); });
+  })
+
+  document.getElementById('clearAll').addEventListener('click', ()=>{
+    if(!confirm('Apagar todas as matrículas? Esta ação é irreversível.')) return;
+    localStorage.removeItem('enrollments'); renderList();
+  })
+
+  // init
+  renderList();
+</script>
+</body>
+</html>
